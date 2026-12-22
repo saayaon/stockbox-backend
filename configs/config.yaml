@@ -1,0 +1,63 @@
+# Stockbox configuration. Any value can be overridden with ${ENV_VAR:default}.
+#
+# Credentials are NOT in this file. The database URL, username and password and the JWT
+# signing key are read from the environment only:
+#
+#   DATABASE_URL    complete postgres:// URL (optional; replaces host/port/name below)
+#   DB_USERNAME     database user
+#   DB_PASSWORD     database password
+#   JWT_SIGNING_KEY base64 Ed25519 seed, from `make keygen`
+#
+# See .env.example.
+
+server:
+  port: ${PORT:8080}
+  readTimeout: 10s
+  writeTimeout: 15s
+  idleTimeout: 60s
+  shutdownTimeout: 20s
+  maxBodyBytes: 65536
+  # Set to true only behind a load balancer that sets X-Forwarded-For.
+  trustProxyHeaders: ${TRUST_PROXY_HEADERS:false}
+
+database:
+  # Used only when DATABASE_URL is empty.
+  # Supabase: Project Settings -> Database -> Connection string.
+  #   Direct / session pooler: port 5432, queryExecMode cache_statement
+  #   Transaction pooler:      port 6543, queryExecMode simple
+  host: ${DB_HOST:localhost}
+  port: ${DB_PORT:5432}
+  name: ${DB_NAME:postgres}
+  sslMode: ${DB_SSLMODE:require}
+  maxConns: ${DB_MAX_CONNS:10}
+  minConns: ${DB_MIN_CONNS:1}
+  connectTimeout: 10s
+  queryExecMode: ${DB_QUERY_EXEC_MODE:cache_statement}
+  runMigrations: ${DB_RUN_MIGRATIONS:true}
+
+auth:
+  issuer: stockbox
+  accessTokenTTL: 15m
+  refreshTokenTTL: 720h
+  passwordChangeTokenTTL: 10m
+  maxFailedAttempts: 5
+  lockoutDuration: 15m
+  loginAttemptsPerMinute: 20
+  userStatusCacheTTL: 60s
+  temporaryPasswordLength: 12
+
+cors:
+  # Empty means CORS is off: the API answers no cross-origin browser request. List the
+  # exact origins of your web client, e.g. ["https://app.example.com"].
+  allowedOrigins: []
+  allowCredentials: false
+  maxAge: 10m
+
+business:
+  timeZone: Asia/Kolkata
+  userBackdateDays: 1
+  maxBatchEntries: 100
+
+logging:
+  level: ${LOG_LEVEL:info}
+  format: ${LOG_FORMAT:json}
